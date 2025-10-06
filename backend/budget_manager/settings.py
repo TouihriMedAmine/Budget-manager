@@ -105,12 +105,12 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '1') == '1'
 
 CORS_ALLOW_ALL_ORIGINS = DEBUG
-default_cors = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com'
+default_cors = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com,https://touihrimedamine.github.io'
 cors_from_env = os.getenv('CORS_ALLOWED_ORIGINS', default_cors)
 CORS_ALLOWED_ORIGINS = [origin for origin in cors_from_env.split(',') if origin]
 
 # ✅ Added your Render domain to CSRF trusted origins
-csrf_default = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com'
+csrf_default = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com,https://touihrimedamine.github.io'
 csrf_from_env = os.getenv('CSRF_TRUSTED_ORIGINS', csrf_default)
 CSRF_TRUSTED_ORIGINS = [origin for origin in csrf_from_env.split(',') if origin]
 
