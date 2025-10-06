@@ -4,7 +4,7 @@ import { api } from '@/lib/api'
 import { saveToken, upsertAccount, setActiveUsername } from '@/lib/auth'
 
 export default function LoginPage() {
-	const [username, setUsername] = useState('')
+    const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
 	const [show, setShow] = useState(false)
 	const [error, setError] = useState<string | null>(null)
@@ -15,11 +15,12 @@ export default function LoginPage() {
 		e.preventDefault()
 		setError(null)
 		setLoading(true)
-		try {
-			const r = await api.post('auth/login/', { username, password })
-			saveToken(r.data.token)
-			setActiveUsername(username)
-			upsertAccount({ username, token: r.data.token })
+        try {
+            const r = await api.post('auth/login/', { email, password })
+            saveToken(r.data.token)
+            const loginUsername = r.data.username
+            if (loginUsername) setActiveUsername(loginUsername)
+            upsertAccount({ username: loginUsername || email, token: r.data.token })
 			const fromAddAccount = window.location.pathname === '/add-account'
 			navigate(fromAddAccount ? '/settings' : '/planner')
 		} catch (err: any) {
@@ -41,7 +42,7 @@ export default function LoginPage() {
 						<div className="card-body">
 							<h2 className="card-title">Log in to your account</h2>
 							<form onSubmit={onSubmit} className="space-y-3">
-								<input className="input input-bordered w-full" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} />
+                                <input className="input input-bordered w-full" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
 								<div className="relative">
 									<input className="input input-bordered w-full pr-10" placeholder="Password" type={show ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} />
 									<button

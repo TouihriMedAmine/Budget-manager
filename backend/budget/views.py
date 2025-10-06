@@ -102,14 +102,24 @@ def signup(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login(request):
-	from django.contrib.auth import authenticate
-	username = request.data.get('username')
-	password = request.data.get('password')
-	user = authenticate(username=username, password=password)
-	if not user:
-		return Response({'detail': 'invalid credentials'}, status=status.HTTP_401_UNAUTHORIZED)
-	token, _ = Token.objects.get_or_create(user=user)
-	return Response({'token': token.key})
+    from django.contrib.auth import authenticate
+    identifier = (request.data.get('email') or request.data.get('username') or '').strip()
+    password = request.data.get('password')
+    user = None
+    if identifier and '@' in identifier:
+        # Try email lookup then authenticate by username
+        try:
+            matched = User.objects.filter(email__iexact=identifier).first()
+            if matched:
+                user = authenticate(username=matched.username, password=password)
+        except Exception:
+            user = None
+    else:
+        user = authenticate(username=identifier, password=password)
+    if not user:
+        return Response({'detail': 'invalid credentials'}, status=status.HTTP_401_UNAUTHORIZED)
+    token, _ = Token.objects.get_or_create(user=user)
+    return Response({'token': token.key, 'username': user.username})
 
 
 @api_view(['POST'])
