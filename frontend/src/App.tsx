@@ -118,7 +118,7 @@ export default function App() {
 					</div>
 					<div className="p-6">
 								<Routes>
-									<Route path="/" element={<RequireLoggedOut><LoginPage /></RequireLoggedOut>} />
+									<Route path="/" element={<Navigate to={isLoggedIn ? '/planner' : '/login'} replace />} />
 									<Route path="/login" element={<RequireLoggedOut><LoginPage /></RequireLoggedOut>} />
 									<Route path="/signup" element={<RequireLoggedOut><SignupPage /></RequireLoggedOut>} />
 									<Route path="/verify" element={<RequireLoggedOut><VerifyPage /></RequireLoggedOut>} />
