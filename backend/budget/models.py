@@ -126,6 +126,8 @@ class EmailVerification(models.Model):
 class Profile(models.Model):
 	user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
 	avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+	# Stores a data URL (base64) of the latest uploaded avatar for portability
+	avatar_data_url = models.TextField(blank=True, null=True)
 
 	def __str__(self) -> str:
 		return f"Profile({self.user.username})"

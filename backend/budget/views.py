@@ -206,16 +206,20 @@ def me(request):
 	user = request.user
 	# Be resilient if profile table/row doesn't exist yet
 	avatar_url = None
+	avatar_data_url = None
 	try:
 		profile = Profile.objects.filter(user=user).first()
 		avatar_url = profile.avatar.url if profile and profile.avatar else None
+		avatar_data_url = profile.avatar_data_url if profile else None
 	except OperationalError:
 		avatar_url = None
+		avatar_data_url = None
 	return Response({
 		'username': user.username,
 		'email': user.email,
 		'first_name': user.first_name,
 		'avatar': request.build_absolute_uri(avatar_url) if avatar_url else None,
+		'avatar_data_url': avatar_data_url,
 	})
 
 
@@ -228,6 +232,14 @@ def upload_avatar(request):
 	try:
 		profile, _ = Profile.objects.get_or_create(user=request.user)
 		profile.avatar = file
+		# Also save a data URL for portability (avoids external storage requirements)
+		try:
+			import base64
+			data = file.read()
+			mime = file.content_type or 'image/png'
+			profile.avatar_data_url = f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+		except Exception:
+			pass
 		profile.save()
 		return Response(ProfileSerializer(profile).data)
 	except OperationalError:

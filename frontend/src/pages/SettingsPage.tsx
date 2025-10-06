@@ -22,8 +22,9 @@ export default function SettingsPage() {
     const [isCropping, setIsCropping] = useState<boolean>(false)
 
     useEffect(() => {
-        api.get<{ avatar?: string | null }>('auth/me/').then(r => {
-            if (r.data.avatar) setAvatarPreview(r.data.avatar)
+        api.get<{ avatar?: string | null; avatar_data_url?: string | null }>('auth/me/').then(r => {
+            if (r.data.avatar_data_url) setAvatarPreview(r.data.avatar_data_url)
+            else if (r.data.avatar) setAvatarPreview(r.data.avatar)
         }).catch(() => {})
     }, [])
 

@@ -39,12 +39,6 @@ class PlannedItemSerializer(serializers.ModelSerializer):
 		model = PlannedItem
 		fields = '__all__'
 
-
-class ProfileSerializer(serializers.ModelSerializer):
-	class Meta:
-		model = Profile
-		fields = ['avatar']
-
 	def validate(self, attrs):
 		q = attrs.get('quantity')
 		u = attrs.get('unit_price')
@@ -80,4 +74,10 @@ class ProfileSerializer(serializers.ModelSerializer):
 		max_order = qs.aggregate(Max('order')).get('order__max') or 0
 		validated_data['order'] = max_order + 1
 		return super().create(validated_data)
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = Profile
+		fields = ['avatar', 'avatar_data_url']
 

@@ -30,13 +30,14 @@ export default function App() {
 		function onAvatarChange() { setAvatarUrl(loadAvatarDataUrl()) }
 		function onUsernameChange() { setUsername(loadUsername()) }
 		function onAccountsChange() { setAccounts(getSavedAccounts()) }
-		function refetchMeLocal() {
+        function refetchMeLocal() {
 			if (!loadToken()) return
-			api.get<{ username: string; email: string; first_name: string; avatar?: string | null }>('auth/me/').then(r => {
+            api.get<{ username: string; email: string; first_name: string; avatar?: string | null; avatar_data_url?: string | null }>('auth/me/').then(r => {
 				const serverName = r.data.first_name || r.data.username
 				if (serverName) setUsername(serverName)
-				if (r.data.avatar) setAvatarUrl(r.data.avatar)
-				updateAccountAvatar(r.data.username, r.data.avatar || null)
+                const displayAvatar = r.data.avatar_data_url || r.data.avatar || null
+                if (displayAvatar) setAvatarUrl(displayAvatar)
+                updateAccountAvatar(r.data.username, displayAvatar)
 			}).catch(() => {})
 		}
 		window.addEventListener(AVATAR_CHANGED_EVENT, onAvatarChange)
@@ -45,12 +46,13 @@ export default function App() {
 		window.addEventListener('auth:active-changed', onUsernameChange)
 		window.addEventListener('auth:token-changed', refetchMeLocal)
 		// fetch from backend if logged in
-		if (isLoggedIn) {
-			api.get<{ username: string; email: string; first_name: string; avatar?: string | null }>('auth/me/')
+        if (isLoggedIn) {
+            api.get<{ username: string; email: string; first_name: string; avatar?: string | null; avatar_data_url?: string | null }>('auth/me/')
 				.then(r => {
 					const serverName = r.data.first_name || r.data.username
 					if (serverName) setUsername(serverName)
-					if (r.data.avatar) setAvatarUrl(r.data.avatar)
+                    const displayAvatar = r.data.avatar_data_url || r.data.avatar || null
+                    if (displayAvatar) setAvatarUrl(displayAvatar)
 				})
 				.catch(() => {})
 		}
