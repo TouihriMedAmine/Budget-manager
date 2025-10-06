@@ -101,10 +101,13 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '1') == '1'
 
 CORS_ALLOW_ALL_ORIGINS = DEBUG
-CORS_ALLOWED_ORIGINS = [
-	'http://localhost:5173',
-	'http://127.0.0.1:5173',
-]
+default_cors = 'http://localhost:5173,http://127.0.0.1:5173'
+cors_from_env = os.getenv('CORS_ALLOWED_ORIGINS', default_cors)
+CORS_ALLOWED_ORIGINS = [origin for origin in cors_from_env.split(',') if origin]
+
+csrf_default = 'http://localhost:5173,http://127.0.0.1:5173'
+csrf_from_env = os.getenv('CSRF_TRUSTED_ORIGINS', csrf_default)
+CSRF_TRUSTED_ORIGINS = [origin for origin in csrf_from_env.split(',') if origin]
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
