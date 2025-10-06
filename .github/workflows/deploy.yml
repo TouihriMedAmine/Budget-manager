@@ -12,8 +12,8 @@ jobs:
       packages: write
     env:
       REGISTRY: ghcr.io
-      IMAGE_FRONTEND: ghcr.io/${{ toLower(github.repository) }}/frontend
-      IMAGE_BACKEND: ghcr.io/${{ toLower(github.repository) }}/backend
+      IMAGE_FRONTEND: ghcr.io/${{ github.repository }}/frontend
+      IMAGE_BACKEND: ghcr.io/${{ github.repository }}/backend
     steps:
       - uses: actions/checkout@v4
 
@@ -26,15 +26,17 @@ jobs:
 
       - name: Build and push frontend
         run: |
-          docker build -t $IMAGE_FRONTEND:${{ github.sha }} -t $IMAGE_FRONTEND:latest ./frontend
-          docker push $IMAGE_FRONTEND:${{ github.sha }}
-          docker push $IMAGE_FRONTEND:latest
+          IMAGE_FRONTEND_LOWER=$(echo "$IMAGE_FRONTEND" | tr '[:upper:]' '[:lower:]')
+          docker build -t $IMAGE_FRONTEND_LOWER:${{ github.sha }} -t $IMAGE_FRONTEND_LOWER:latest ./frontend
+          docker push $IMAGE_FRONTEND_LOWER:${{ github.sha }}
+          docker push $IMAGE_FRONTEND_LOWER:latest
 
       - name: Build and push backend
         run: |
-          docker build -t $IMAGE_BACKEND:${{ github.sha }} -t $IMAGE_BACKEND:latest ./backend
-          docker push $IMAGE_BACKEND:${{ github.sha }}
-          docker push $IMAGE_BACKEND:latest
+          IMAGE_BACKEND_LOWER=$(echo "$IMAGE_BACKEND" | tr '[:upper:]' '[:lower:]')
+          docker build -t $IMAGE_BACKEND_LOWER:${{ github.sha }} -t $IMAGE_BACKEND_LOWER:latest ./backend
+          docker push $IMAGE_BACKEND_LOWER:${{ github.sha }}
+          docker push $IMAGE_BACKEND_LOWER:latest
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v4
