@@ -91,8 +91,13 @@ jobs:
       - name: Build frontend for Pages
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          RENDER_BACKEND_HOST: ${{ vars.RENDER_BACKEND_HOST }}
           VITE_BASE: /${{ github.event.repository.name }}/
         run: |
+          if [ -z "$VITE_API_BASE_URL" ] && [ -n "$RENDER_BACKEND_HOST" ]; then
+            export VITE_API_BASE_URL="https://$RENDER_BACKEND_HOST/api/"
+            echo "Derived VITE_API_BASE_URL=$VITE_API_BASE_URL from RENDER_BACKEND_HOST"
+          fi
           cd frontend
           npm ci
           npm run build
