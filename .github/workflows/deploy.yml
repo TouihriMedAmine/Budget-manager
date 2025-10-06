@@ -10,10 +10,13 @@ jobs:
     permissions:
       contents: read
       packages: write
+      pages: write
+      id-token: write
     env:
       REGISTRY: ghcr.io
       IMAGE_FRONTEND: ghcr.io/${{ github.repository }}/frontend
       IMAGE_BACKEND: ghcr.io/${{ github.repository }}/backend
+      DEPLOY_TO_K8S: 'false'
     steps:
       - uses: actions/checkout@v4
 
@@ -39,9 +42,11 @@ jobs:
           docker push $IMAGE_BACKEND_LOWER:latest
 
       - name: Setup kubectl
+        if: env.DEPLOY_TO_K8S == 'true'
         uses: azure/setup-kubectl@v4
 
       - name: Configure kubeconfig
+        if: env.DEPLOY_TO_K8S == 'true'
         run: |
           mkdir -p $HOME/.kube
           if echo "${{ secrets.KUBE_CONFIG }}" | grep -qE '^[A-Za-z0-9+/=]+$'; then
@@ -55,6 +60,7 @@ jobs:
           echo "KUBECONFIG=$HOME/.kube/config" >> $GITHUB_ENV
 
       - name: Apply manifests
+        if: env.DEPLOY_TO_K8S == 'true'
         env:
           DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -64,11 +70,31 @@ jobs:
           envsubst < k8s/app.yaml | kubectl apply --validate=false -f -
 
       - name: Restart deployments
+        if: env.DEPLOY_TO_K8S == 'true'
         run: |
           kubectl -n budget rollout restart deploy/backend || true
           kubectl -n budget rollout restart deploy/frontend || true
 
       - name: Run Django migrations
+        if: env.DEPLOY_TO_K8S == 'true'
         run: |
           kubectl -n budget exec deploy/backend -- python manage.py migrate || true
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build frontend for Pages
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
