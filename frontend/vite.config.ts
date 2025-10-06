@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 export default defineConfig({
+    // For GitHub Pages under a subpath like /Budget-manager/
+    base: process.env.VITE_BASE || '/',
 	plugins: [react()],
 	resolve: {
 		alias: {
