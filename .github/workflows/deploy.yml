@@ -12,8 +12,8 @@ jobs:
       packages: write
     env:
       REGISTRY: ghcr.io
-      IMAGE_FRONTEND: ghcr.io/${{ github.repository }}/frontend
-      IMAGE_BACKEND: ghcr.io/${{ github.repository }}/backend
+      IMAGE_FRONTEND: ghcr.io/${{ toLower(github.repository) }}/frontend
+      IMAGE_BACKEND: ghcr.io/${{ toLower(github.repository) }}/backend
     steps:
       - uses: actions/checkout@v4
 
