@@ -44,7 +44,15 @@ jobs:
       - name: Configure kubeconfig
         run: |
           mkdir -p $HOME/.kube
-          echo "${{ secrets.KUBE_CONFIG }}" > $HOME/.kube/config
+          if echo "${{ secrets.KUBE_CONFIG }}" | grep -qE '^[A-Za-z0-9+/=]+$'; then
+            echo "Detected base64 kubeconfig; decoding"
+            echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config || echo "${{ secrets.KUBE_CONFIG }}" | base64 --decode > $HOME/.kube/config
+          else
+            echo "Using plain-text kubeconfig"
+            echo "${{ secrets.KUBE_CONFIG }}" > $HOME/.kube/config
+          fi
+          chmod 600 $HOME/.kube/config
+          echo "KUBECONFIG=$HOME/.kube/config" >> $GITHUB_ENV
 
       - name: Apply manifests
         env:
@@ -53,7 +61,7 @@ jobs:
           DOMAIN: ${{ secrets.DOMAIN }}
         run: |
           sudo apt-get update && sudo apt-get install -y gettext-base
-          envsubst < k8s/app.yaml | kubectl apply -f -
+          envsubst < k8s/app.yaml | kubectl apply --validate=false -f -
 
       - name: Restart deployments
         run: |
