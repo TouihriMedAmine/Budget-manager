@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Hide number input spinners for specific inputs */
+.no-spin::-webkit-outer-spin-button,
+.no-spin::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+.no-spin[type='number'] {
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+/* Visually scale input content while keeping layout width stable */
+.scaled-input-125 {
+	display: inline-block;
+	transform: scale(1.25);
+	transform-origin: left center;
+	width: 80%;
+}
+
+/* Glowing red for delete icons */
+.glow-error {
+	color: rgb(239 68 68);
+	filter: drop-shadow(0 0 6px rgba(239,68,68,0.7));
+}
+
