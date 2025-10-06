@@ -22,6 +22,9 @@ export default function App() {
 	function RequireLoggedOut({ children }: { children: JSX.Element }) {
 		return isLoggedIn ? <Navigate to="/planner" replace /> : children
 	}
+	function RequireAuth({ children }: { children: JSX.Element }) {
+		return isLoggedIn ? children : <Navigate to="/login" replace />
+	}
 
 	useEffect(() => {
 		function onAvatarChange() { setAvatarUrl(loadAvatarDataUrl()) }
@@ -123,9 +126,9 @@ export default function App() {
 									<Route path="/signup" element={<RequireLoggedOut><SignupPage /></RequireLoggedOut>} />
 									<Route path="/verify" element={<RequireLoggedOut><VerifyPage /></RequireLoggedOut>} />
 									<Route path="/forgot" element={<RequireLoggedOut><ForgotPasswordPage /></RequireLoggedOut>} />
-									<Route path="/planner" element={<PlannerPage />} />
+									<Route path="/planner" element={<RequireAuth><PlannerPage /></RequireAuth>} />
 									<Route path="/add-account" element={<LoginPage />} />
-									<Route path="/settings" element={<SettingsPage />} />
+									<Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
 								</Routes>
 					</div>
 				</div>
