@@ -10,11 +10,12 @@ import { clearToken, loadToken, getSavedAccounts, setActiveAccount, removeAccoun
 import { useEffect, useState } from 'react'
 import { AVATAR_CHANGED_EVENT, USERNAME_CHANGED_EVENT, loadAvatarDataUrl, loadUsername } from '@/lib/profile'
 import { api } from '@/lib/api'
+import Footer from '@/components/Footer'
 
 export default function App() {
 	const isDark = getEffectiveTheme() === 'dark'
 	const navigate = useNavigate()
-	const isLoggedIn = !!loadToken()
+	const [isLoggedIn, setIsLoggedIn] = useState(!!loadToken())
 	const [avatarUrl, setAvatarUrl] = useState<string | null>(loadAvatarDataUrl())
 	const [username, setUsername] = useState<string | null>(getActiveUsername() || loadUsername())
 	const [accounts, setAccounts] = useState(getSavedAccounts())
@@ -40,11 +41,13 @@ export default function App() {
                 updateAccountAvatar(r.data.username, displayAvatar)
 			}).catch(() => {})
 		}
+		function onTokenChanged() { setIsLoggedIn(!!loadToken()) }
 		window.addEventListener(AVATAR_CHANGED_EVENT, onAvatarChange)
 		window.addEventListener(USERNAME_CHANGED_EVENT, onUsernameChange)
 		window.addEventListener('auth:accounts-changed', onAccountsChange)
 		window.addEventListener('auth:active-changed', onUsernameChange)
 		window.addEventListener('auth:token-changed', refetchMeLocal)
+		window.addEventListener('auth:token-changed', onTokenChanged)
 		// fetch from backend if logged in
         if (isLoggedIn) {
             api.get<{ username: string; email: string; first_name: string; avatar?: string | null; avatar_data_url?: string | null }>('auth/me/')
@@ -62,6 +65,7 @@ export default function App() {
 			window.removeEventListener('auth:accounts-changed', onAccountsChange)
 			window.removeEventListener('auth:active-changed', onUsernameChange)
 			window.removeEventListener('auth:token-changed', refetchMeLocal)
+			window.removeEventListener('auth:token-changed', onTokenChanged)
 		}
 	}, [])
 
@@ -121,7 +125,7 @@ export default function App() {
 							)}
 						</div>
 					</div>
-					<div className="p-6">
+						<div className="p-6">
 								<Routes>
 									<Route path="/" element={<Navigate to={isLoggedIn ? '/planner' : '/login'} replace />} />
 									<Route path="/login" element={<RequireLoggedOut><LoginPage /></RequireLoggedOut>} />
@@ -168,6 +172,7 @@ export default function App() {
 								</div>
 							</div>
 						</div>
+						<Footer />
 					</div>
 				)}
 			</div>

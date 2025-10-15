@@ -20,6 +20,7 @@ export function loadToken(): string | null {
 export function clearToken() {
 	try { localStorage.removeItem(TOKEN_KEY) } catch {}
 	delete api.defaults.headers.common['Authorization']
+	try { window.dispatchEvent(new Event('auth:token-changed')) } catch {}
 }
 
 // Initialize on import
