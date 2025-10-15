@@ -1,8 +1,9 @@
 from rest_framework import viewsets, filters, status
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, parser_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser, FormParser
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from django.core.mail import send_mail
@@ -225,27 +226,26 @@ def me(request):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@parser_classes([MultiPartParser, FormParser])
 def upload_avatar(request):
-	file = request.FILES.get('avatar')
-	if not file:
+	uploaded = request.FILES.get('avatar')
+	if not uploaded:
 		return Response({'detail': 'no file'}, status=status.HTTP_400_BAD_REQUEST)
 	try:
 		profile, _ = Profile.objects.get_or_create(user=request.user)
-		# Also save a data URL for portability (avoids external storage requirements)
+		# Save a data URL alongside the stored file for portability
 		try:
 			import base64
-            data = file.read()
-			mime = file.content_type or 'image/png'
+			data = uploaded.read()
+			mime = uploaded.content_type or 'image/png'
 			profile.avatar_data_url = f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
-            # Reset file pointer so Django saves the full image
-            try:
-                file.seek(0)
-            except Exception:
-                pass
+			try:
+				uploaded.seek(0)
+			except Exception:
+				pass
 		except Exception:
 			pass
-        # Assign file after pointer reset so the image is saved correctly
-        profile.avatar = file
+		profile.avatar = uploaded
 		profile.save()
 		return Response(ProfileSerializer(profile).data)
 	except OperationalError:
