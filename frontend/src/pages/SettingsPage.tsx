@@ -20,9 +20,12 @@ export default function SettingsPage() {
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
     const [isCropping, setIsCropping] = useState<boolean>(false)
+    const [uploadMsg, setUploadMsg] = useState<string | null>(null)
 
     useEffect(() => {
-        api.get<{ avatar?: string | null; avatar_data_url?: string | null }>('auth/me/').then(r => {
+        api.get<{ username: string; email: string; avatar?: string | null; avatar_data_url?: string | null }>('auth/me/').then(r => {
+            setUsername(r.data.username || '')
+            setEmail(r.data.email || '')
             if (r.data.avatar_data_url) setAvatarPreview(r.data.avatar_data_url)
             else if (r.data.avatar) setAvatarPreview(r.data.avatar)
         }).catch(() => {})
@@ -31,11 +34,13 @@ export default function SettingsPage() {
 	async function handleSaveProfile(e: React.FormEvent) {
 		e.preventDefault()
 		// TODO: Wire to backend endpoints when available
-		if (avatar) {
-			const form = new FormData()
-			form.append('avatar', avatar)
+        if (avatar) {
+            setUploadMsg(null)
+            const form = new FormData()
+            form.append('avatar', avatar)
             try {
-                await api.post('auth/upload-avatar/', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+                await api.post('auth/upload-avatar/', form)
+                setUploadMsg('Avatar uploaded successfully')
             } catch {}
 			// also update local cache for instant UI feedback
 			const reader = new FileReader()
@@ -108,6 +113,7 @@ export default function SettingsPage() {
                             }} />
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => fileInputRef.current?.click()}>Change photo</button>
 											<span className="text-xs opacity-70">PNG or JPG, up to 2MB</span>
+                            {uploadMsg && <span className="text-xs text-success">{uploadMsg}</span>}
 										</div>
 									</div>
 								</div>

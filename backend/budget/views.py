@@ -231,15 +231,21 @@ def upload_avatar(request):
 		return Response({'detail': 'no file'}, status=status.HTTP_400_BAD_REQUEST)
 	try:
 		profile, _ = Profile.objects.get_or_create(user=request.user)
-		profile.avatar = file
 		# Also save a data URL for portability (avoids external storage requirements)
 		try:
 			import base64
-			data = file.read()
+            data = file.read()
 			mime = file.content_type or 'image/png'
 			profile.avatar_data_url = f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+            # Reset file pointer so Django saves the full image
+            try:
+                file.seek(0)
+            except Exception:
+                pass
 		except Exception:
 			pass
+        # Assign file after pointer reset so the image is saved correctly
+        profile.avatar = file
 		profile.save()
 		return Response(ProfileSerializer(profile).data)
 	except OperationalError:
