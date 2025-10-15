@@ -22,6 +22,15 @@ services:
         fromDatabase:
           name: budget-manager-db
           property: connectionString
+      # Cloudinary (set in Render dashboard or here)
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
     healthCheckPath: /health/
 databases:
   - name: budget-manager-db
