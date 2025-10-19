@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { api } from '@/lib/api'
+import { saveToken, upsertAccount, setActiveUsername } from '@/lib/auth'
 
 export default function SignupPage() {
 	const [username, setUsername] = useState('')
@@ -20,9 +21,14 @@ export default function SignupPage() {
 		setLoading(true)
 		try {
 			const r = await api.post('auth/signup/', { username, email, password })
-			// After signup, go to verification if email is provided; include creds in state
-			if (email) navigate('/verify', { state: { email, username: r.data.username || username, password } })
-			else navigate('/planner')
+			// NOTE: Verification temporarily disabled — immediately save token and proceed
+			if (r.data?.token) {
+				saveToken(r.data.token)
+				const login_username = r.data.login_username || r.data.username || username
+				upsertAccount({ username: login_username, token: r.data.token })
+				setActiveUsername(login_username)
+			}
+			navigate('/planner')
 		} catch (err: any) {
 			setError(err?.response?.data?.detail || 'Signup failed')
 		} finally {

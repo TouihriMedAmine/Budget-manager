@@ -13,8 +13,9 @@ urlpatterns = [
 	path('', include(router.urls)),
 	path('auth/signup/', signup),
 	path('auth/login/', login),
-	path('auth/request-verification/', request_verification),
-	path('auth/verify-code/', verify_code),
+    # NOTE: Temporarily disabling verification endpoints. Keeping lines for later re-enable.
+    # path('auth/request-verification/', request_verification),
+    # path('auth/verify-code/', verify_code),
 	path('auth/forgot-password/', forgot_password),
 	path('auth/dev-purge-users/', dev_purge_users),
 	path('auth/me/', me),
