@@ -109,6 +109,11 @@ EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '1') == '1'
 EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', '0') == '1'
 # Timeout for SMTP operations to avoid upstream 502s on slow networks
 EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '15'))
+# Prefer using the authenticated SMTP user as the default from to avoid provider rejections (e.g., Gmail)
+DEFAULT_FROM_EMAIL = os.getenv(
+    'DEFAULT_FROM_EMAIL',
+    (EMAIL_HOST_USER or ('dev@localhost' if DEBUG else 'no-reply@example.com'))
+)
 # Optional: HTTP email provider (e.g., Resend). If set, we'll use HTTP API instead of SMTP.
 EMAIL_HTTP_PROVIDER = os.getenv('EMAIL_HTTP_PROVIDER', '')  # 'resend'
 EMAIL_HTTP_API_KEY = os.getenv('EMAIL_HTTP_API_KEY', '')
@@ -122,11 +127,6 @@ if not EMAIL_HTTP_PROVIDER and not EMAIL_HTTP_API_KEY:
         EMAIL_HTTP_API_KEY = RESEND_API_KEY
         # Allow optional override for from address
         EMAIL_HTTP_FROM = os.getenv('RESEND_FROM', EMAIL_HTTP_FROM)
-# Prefer using the authenticated SMTP user as the default from to avoid provider rejections (e.g., Gmail)
-DEFAULT_FROM_EMAIL = os.getenv(
-    'DEFAULT_FROM_EMAIL',
-    (EMAIL_HOST_USER or ('dev@localhost' if DEBUG else 'no-reply@example.com'))
-)
 CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', '0') == '1' or DEBUG
 default_cors = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com,https://touihrimedamine.github.io'
 cors_from_env = os.getenv('CORS_ALLOWED_ORIGINS')
