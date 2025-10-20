@@ -11,6 +11,27 @@ from django.utils.crypto import get_random_string
 from django.contrib.auth.hashers import make_password
 from django.conf import settings
 import threading
+import requests
+def _send_email(subject: str, body: str, to_email: str):
+	provider = getattr(settings, 'EMAIL_HTTP_PROVIDER', '')
+	api_key = getattr(settings, 'EMAIL_HTTP_API_KEY', '')
+	from_email = settings.DEFAULT_FROM_EMAIL
+	if provider and api_key:
+		try:
+			if provider == 'resend':
+				# https://resend.com/docs/api-reference/emails/send-email
+				requests.post(
+					'https://api.resend.com/emails',
+					headers={'Authorization': f'Bearer {api_key}', 'Content-Type': 'application/json'},
+					json={'from': from_email, 'to': [to_email], 'subject': subject, 'text': body},
+					timeout=10,
+				)
+				return
+			# Add other providers as needed
+		except Exception:
+			pass
+	# Fallback to SMTP
+	send_mail(subject, body, from_email, [to_email], fail_silently=False)
 from .models import Account, Category, Transaction, Budget, PlannedItem, EmailVerification, PendingSignup, Profile
 from .serializers import AccountSerializer, CategorySerializer, TransactionSerializer, BudgetSerializer, PlannedItemSerializer, ProfileSerializer
 from django.db.utils import OperationalError
@@ -84,12 +105,11 @@ def signup(request):
 			}
 		)
 		# Send email asynchronously to avoid request timeouts on hosting platforms
-		threading.Thread(target=send_mail, args=(
+		threading.Thread(target=_send_email, args=(
 			'code verification for budget manager',
 			f'Your code is: {code}',
-			settings.DEFAULT_FROM_EMAIL,
-			[email],
-		), kwargs={'fail_silently': False}, daemon=True).start()
+			email,
+		), daemon=True).start()
 		return Response({'detail': 'verification sent'})
 
 	# If no email, fall back to immediate creation (local/dev use)
@@ -143,12 +163,11 @@ def request_verification(request):
 	ps.code = code
 	ps.save(update_fields=['code'])
 	# Send email asynchronously to avoid request timeouts on hosting platforms
-	threading.Thread(target=send_mail, args=(
+	threading.Thread(target=_send_email, args=(
 		'code verification for budget manager',
 		f'Your code is: {code}',
-		settings.DEFAULT_FROM_EMAIL,
-		[email],
-	), kwargs={'fail_silently': False}, daemon=True).start()
+		email,
+	), daemon=True).start()
 	return Response({'detail': 'code sent'})
 
 
@@ -192,12 +211,11 @@ def forgot_password(request):
 	user.save()
 	# Send the new password email asynchronously to avoid request timeouts
 	login_url = settings.FRONTEND_LOGIN_URL
-	threading.Thread(target=send_mail, args=(
+	threading.Thread(target=_send_email, args=(
 		'password reset for budget manager',
 		f'Your new password is: {new_password}\n\nLog in here: {login_url}',
-		settings.DEFAULT_FROM_EMAIL,
-		[email],
-	), kwargs={'fail_silently': False}, daemon=True).start()
+		email,
+	), daemon=True).start()
 	return Response({'detail': 'check your email'})
 
 

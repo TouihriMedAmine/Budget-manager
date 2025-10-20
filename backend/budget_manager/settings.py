@@ -109,6 +109,9 @@ EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '1') == '1'
 EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', '0') == '1'
 # Timeout for SMTP operations to avoid upstream 502s on slow networks
 EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '15'))
+# Optional: HTTP email provider (e.g., Resend). If set, we'll use HTTP API instead of SMTP.
+EMAIL_HTTP_PROVIDER = os.getenv('EMAIL_HTTP_PROVIDER', '')  # 'resend'
+EMAIL_HTTP_API_KEY = os.getenv('EMAIL_HTTP_API_KEY', '')
 # Prefer using the authenticated SMTP user as the default from to avoid provider rejections (e.g., Gmail)
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',
