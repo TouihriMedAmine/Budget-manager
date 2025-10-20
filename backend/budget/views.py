@@ -20,12 +20,40 @@ def _send_email(subject: str, body: str, to_email: str):
 		try:
 			if provider == 'resend':
 				# https://resend.com/docs/api-reference/emails/send-email
-				requests.post(
+				resp = requests.post(
 					'https://api.resend.com/emails',
 					headers={'Authorization': f'Bearer {api_key}', 'Content-Type': 'application/json'},
 					json={'from': from_email, 'to': [to_email], 'subject': subject, 'text': body},
 					timeout=10,
 				)
+				try:
+					if not (200 <= resp.status_code < 300):
+						print('[email] Resend API error:', resp.status_code, resp.text)
+					else:
+						print('[email] Resend API sent ok:', to_email)
+				except Exception:
+					pass
+				return
+			elif provider == 'sendgrid':
+				# https://docs.sendgrid.com/api-reference/mail-send/mail-send
+				resp = requests.post(
+					'https://api.sendgrid.com/v3/mail/send',
+					headers={'Authorization': f'Bearer {api_key}', 'Content-Type': 'application/json'},
+					json={
+						'personalizations': [{'to': [{'email': to_email}]}],
+						'from': {'email': from_email},
+						'subject': subject,
+						'content': [{'type': 'text/plain', 'value': body}],
+					},
+					timeout=10,
+				)
+				try:
+					if not (200 <= resp.status_code < 300):
+						print('[email] SendGrid API error:', resp.status_code, resp.text)
+					else:
+						print('[email] SendGrid API sent ok:', to_email)
+				except Exception:
+					pass
 				return
 			# Add other providers as needed
 		except Exception:

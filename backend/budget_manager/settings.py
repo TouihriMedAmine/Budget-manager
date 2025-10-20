@@ -127,6 +127,12 @@ if not EMAIL_HTTP_PROVIDER and not EMAIL_HTTP_API_KEY:
         EMAIL_HTTP_API_KEY = RESEND_API_KEY
         # Allow optional override for from address
         EMAIL_HTTP_FROM = os.getenv('RESEND_FROM', EMAIL_HTTP_FROM)
+    else:
+        SENDGRID_API_KEY = os.getenv('SENDGRID_API_KEY', '')
+        if SENDGRID_API_KEY:
+            EMAIL_HTTP_PROVIDER = 'sendgrid'
+            EMAIL_HTTP_API_KEY = SENDGRID_API_KEY
+            EMAIL_HTTP_FROM = os.getenv('SENDGRID_FROM', EMAIL_HTTP_FROM)
 CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', '0') == '1' or DEBUG
 default_cors = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com,https://touihrimedamine.github.io'
 cors_from_env = os.getenv('CORS_ALLOWED_ORIGINS')
