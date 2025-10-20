@@ -112,6 +112,16 @@ EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '15'))
 # Optional: HTTP email provider (e.g., Resend). If set, we'll use HTTP API instead of SMTP.
 EMAIL_HTTP_PROVIDER = os.getenv('EMAIL_HTTP_PROVIDER', '')  # 'resend'
 EMAIL_HTTP_API_KEY = os.getenv('EMAIL_HTTP_API_KEY', '')
+EMAIL_HTTP_FROM = os.getenv('EMAIL_HTTP_FROM', DEFAULT_FROM_EMAIL)
+
+# Auto-detect common provider keys from .env if explicit settings are not provided
+if not EMAIL_HTTP_PROVIDER and not EMAIL_HTTP_API_KEY:
+    RESEND_API_KEY = os.getenv('RESEND_API_KEY', '')
+    if RESEND_API_KEY:
+        EMAIL_HTTP_PROVIDER = 'resend'
+        EMAIL_HTTP_API_KEY = RESEND_API_KEY
+        # Allow optional override for from address
+        EMAIL_HTTP_FROM = os.getenv('RESEND_FROM', EMAIL_HTTP_FROM)
 # Prefer using the authenticated SMTP user as the default from to avoid provider rejections (e.g., Gmail)
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',

@@ -15,7 +15,7 @@ import requests
 def _send_email(subject: str, body: str, to_email: str):
 	provider = getattr(settings, 'EMAIL_HTTP_PROVIDER', '')
 	api_key = getattr(settings, 'EMAIL_HTTP_API_KEY', '')
-	from_email = settings.DEFAULT_FROM_EMAIL
+	from_email = getattr(settings, 'EMAIL_HTTP_FROM', settings.DEFAULT_FROM_EMAIL)
 	if provider and api_key:
 		try:
 			if provider == 'resend':
