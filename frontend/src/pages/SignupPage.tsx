@@ -21,14 +21,22 @@ export default function SignupPage() {
 		setLoading(true)
 		try {
 			const r = await api.post('auth/signup/', { username, email, password })
-			// NOTE: Verification temporarily disabled — immediately save token and proceed
+			// If verification is required (email provided), navigate to verify page
+			if (email) {
+				navigate('/verify', { state: { email, username, password } })
+				return
+			}
+			// If no email, backend returns a token for immediate login
 			if (r.data?.token) {
 				saveToken(r.data.token)
 				const login_username = r.data.login_username || r.data.username || username
 				upsertAccount({ username: login_username, token: r.data.token })
 				setActiveUsername(login_username)
+				navigate('/planner')
+			} else {
+				// Fallback
+				navigate('/login')
 			}
-			navigate('/planner')
 		} catch (err: any) {
 			setError(err?.response?.data?.detail || 'Signup failed')
 		} finally {

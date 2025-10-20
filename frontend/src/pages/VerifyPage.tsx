@@ -19,19 +19,40 @@ export default function VerifyPage() {
 		e.preventDefault()
 		setErr(null)
 		setLoading(true)
-		try {
-			await api.post('auth/verify-code/', { email, code })
-			setMsg('Verified! Logging you in...')
-			// login automatically then go to planner
-			const r = await api.post('auth/login/', { username, password })
-			saveToken(r.data.token)
-			navigate('/planner')
-		} catch (e: any) {
+    try {
+            const r = await api.post('auth/verify-code/', { email, code })
+            const token = r?.data?.token
+            const finalUsername = r?.data?.username || username
+            if (token) {
+                saveToken(token)
+                setMsg('Verified! Redirecting...')
+                navigate('/planner')
+                return
+            }
+            // Fallback to login if token missing
+            const rl = await api.post('auth/login/', { username: finalUsername, password })
+            saveToken(rl.data.token)
+            navigate('/planner')
+    } catch (e: any) {
 			setErr(e?.response?.data?.detail || 'Verification failed')
 		} finally {
 			setLoading(false)
 		}
 	}
+
+    async function resendCode() {
+        setErr(null)
+        setMsg(null)
+        setLoading(true)
+        try {
+            await api.post('auth/request-verification/', { email })
+            setMsg('A new code has been sent.')
+        } catch (e: any) {
+            setErr(e?.response?.data?.detail || 'Could not resend code')
+        } finally {
+            setLoading(false)
+        }
+    }
 
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-base-200">
@@ -43,7 +64,10 @@ export default function VerifyPage() {
 						<input className="input input-bordered w-full" placeholder="6-digit code" value={code} onChange={e => setCode(e.target.value)} />
 						{err && <div className="text-error text-sm">{err}</div>}
 						{msg && <div className="text-success text-sm">{msg}</div>}
-						<button className="btn btn-primary w-full" type="submit" disabled={loading}>{loading ? '...' : 'Verify'}</button>
+                        <div className="flex gap-2">
+                            <button className="btn btn-primary flex-1" type="submit" disabled={loading}>{loading ? '...' : 'Verify'}</button>
+                            <button className="btn" type="button" onClick={resendCode} disabled={loading}>Resend</button>
+                        </div>
 					</form>
 				</div>
 			</div>

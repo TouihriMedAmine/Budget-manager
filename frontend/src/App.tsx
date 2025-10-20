@@ -4,7 +4,7 @@ import { getEffectiveTheme, toggleTheme } from '@/lib/theme'
 import LoginPage from '@/pages/LoginPage'
 import SettingsPage from './pages/SettingsPage'
 import SignupPage from '@/pages/SignupPage'
-// import VerifyPage from '@/pages/VerifyPage'
+import VerifyPage from '@/pages/VerifyPage'
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage'
 import { clearToken, loadToken, getSavedAccounts, setActiveAccount, removeAccount, updateAccountAvatar, getActiveUsername, setActiveUsername } from '@/lib/auth'
 import { useEffect, useState } from 'react'
@@ -130,9 +130,7 @@ export default function App() {
 									<Route path="/" element={<Navigate to={isLoggedIn ? '/planner' : '/login'} replace />} />
 									<Route path="/login" element={<RequireLoggedOut><LoginPage /></RequireLoggedOut>} />
 									<Route path="/signup" element={<RequireLoggedOut><SignupPage /></RequireLoggedOut>} />
-                                    {/** Verification temporarily disabled
                                     <Route path="/verify" element={<RequireLoggedOut><VerifyPage /></RequireLoggedOut>} />
-                                    */}
 									<Route path="/forgot" element={<RequireLoggedOut><ForgotPasswordPage /></RequireLoggedOut>} />
 									<Route path="/planner" element={<RequireAuth><PlannerPage /></RequireAuth>} />
 									<Route path="/add-account" element={<LoginPage />} />

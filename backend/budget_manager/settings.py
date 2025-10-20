@@ -98,15 +98,19 @@ REST_FRAMEWORK = {
     ],
 }
 
-# Email configuration (console backend)
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'budget.ai@outlook.com'
+# Email configuration (override via env to send real emails even in DEBUG)
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend' if DEBUG else 'django.core.mail.backends.smtp.EmailBackend')
 EMAIL_HOST = os.getenv('EMAIL_HOST', '')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '1') == '1'
-
+EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', '0') == '1'
+# Prefer using the authenticated SMTP user as the default from to avoid provider rejections (e.g., Gmail)
+DEFAULT_FROM_EMAIL = os.getenv(
+    'DEFAULT_FROM_EMAIL',
+    (EMAIL_HOST_USER or ('dev@localhost' if DEBUG else 'no-reply@example.com'))
+)
 CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', '0') == '1' or DEBUG
 default_cors = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com,https://touihrimedamine.github.io'
 cors_from_env = os.getenv('CORS_ALLOWED_ORIGINS', default_cors)
@@ -126,6 +130,11 @@ CORS_ALLOW_METHODS = list(default_methods)
 
 MEDIA_URL = os.getenv('MEDIA_URL', '/media/')
 MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
+
+# Frontend base URL used in emails (login links)
+FRONTEND_BASE_URL = os.getenv('FRONTEND_BASE_URL', (CORS_ALLOWED_ORIGINS[0] if CORS_ALLOWED_ORIGINS else 'http://localhost:5173'))
+# Explicit login URL (useful for GitHub Pages). Defaults to FRONTEND_BASE_URL.
+FRONTEND_LOGIN_URL = os.getenv('FRONTEND_LOGIN_URL', FRONTEND_BASE_URL)
 
 # Cloudinary configuration (optional; used when env vars provided)
 CLOUDINARY_URL = os.getenv('CLOUDINARY_URL', '')

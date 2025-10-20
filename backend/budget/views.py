@@ -68,28 +68,27 @@ def signup(request):
 	email = (request.data.get('email') or '').strip()
 	if not username or not password:
 		return Response({'detail': 'username and password required'}, status=status.HTTP_400_BAD_REQUEST)
-	# NOTE: Verification flow temporarily disabled. Account will be created immediately.
-	# Original verification-based signup logic kept for later use:
-	#
-	# # enforce unique email among Users and pending signups
-	# if email:
-	# 	if User.objects.filter(email=email).exists():
-	# 		return Response({'detail': 'email already in use'}, status=status.HTTP_400_BAD_REQUEST)
-	# 	# create/update pending signup, send code
-	# 	code = get_random_string(length=6, allowed_chars='0123456789')
-	# 	ps, _ = PendingSignup.objects.update_or_create(email=email, defaults={
-	# 		'username': username,
-	# 		'password_hash': make_password(password),
-	# 		'code': code,
-	# 	})
-	# 	try:
-	# 		send_mail('code verification', f'Your code is: {code}', settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
-	# 	except Exception as e:
-	# 		return Response({'detail': 'email send failed', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-	# 	return Response({'detail': 'verification sent'})
-	#
-	# # If no email, fall back to immediate creation (local use)
-	# # create unique login username
+	# If an email is provided, use email verification flow
+	if email:
+		# enforce unique email among Users and pending signups
+		if User.objects.filter(email__iexact=email).exists():
+			return Response({'detail': 'email already in use'}, status=status.HTTP_400_BAD_REQUEST)
+		code = get_random_string(length=6, allowed_chars='0123456789')
+		ps, _ = PendingSignup.objects.update_or_create(
+			email=email,
+			defaults={
+				'username': username,
+				'password_hash': make_password(password),
+				'code': code,
+			}
+		)
+		try:
+			send_mail('code verification for budget manager', f'Your code is: {code}', settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
+		except Exception as e:
+			return Response({'detail': 'email send failed', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+		return Response({'detail': 'verification sent'})
+
+	# If no email, fall back to immediate creation (local/dev use)
 	candidate = username or 'user'
 	if User.objects.filter(username=candidate).exists():
 		idx = 1
@@ -99,7 +98,7 @@ def signup(request):
 				candidate = candidate_try
 				break
 			idx += 1
-	user = User.objects.create_user(username=candidate, password=password, email=email or None, first_name=username)
+	user = User.objects.create_user(username=candidate, password=password, email=None, first_name=username)
 	token, _ = Token.objects.get_or_create(user=user)
 	return Response({'token': token.key, 'login_username': candidate, 'display_name': username})
 
@@ -140,7 +139,7 @@ def request_verification(request):
 	ps.code = code
 	ps.save(update_fields=['code'])
 	try:
-		send_mail('code verification', f'Your code is: {code}', settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
+		send_mail('code verification for budget manager', f'Your code is: {code}', settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
 	except Exception as e:
 		return Response({'detail': 'email send failed', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 	return Response({'detail': 'code sent'})
@@ -184,12 +183,19 @@ def forgot_password(request):
 	new_password = get_random_string(length=10)
 	user.set_password(new_password)
 	user.save()
-	# Print the new password to the server terminal (for development/demo)
+	# Send the new password to the user's email
 	try:
-		print(f"[forgot_password] Email: {email} | New password: {new_password}")
-	except Exception:
-		pass
-	return Response({'detail': 'password reset'})
+		login_url = settings.FRONTEND_LOGIN_URL
+		send_mail(
+			'password reset for budget manager',
+			f'Your new password is: {new_password}\n\nLog in here: {login_url}',
+			settings.DEFAULT_FROM_EMAIL,
+			[email],
+			fail_silently=False,
+		)
+	except Exception as e:
+		return Response({'detail': 'email send failed', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+	return Response({'detail': 'check your email'})
 
 
 @api_view(['POST'])
