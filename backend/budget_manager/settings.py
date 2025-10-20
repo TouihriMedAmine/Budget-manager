@@ -131,7 +131,8 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     'content-type',
 ]
 CORS_ALLOW_METHODS = list(default_methods)
-CORS_ALLOW_CREDENTIALS = True
+# Only enable credentials if explicitly requested via env (default off for static hosting frontends)
+CORS_ALLOW_CREDENTIALS = os.getenv('CORS_ALLOW_CREDENTIALS', '0') == '1'
 
 MEDIA_URL = os.getenv('MEDIA_URL', '/media/')
 MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
