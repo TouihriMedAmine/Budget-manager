@@ -107,6 +107,8 @@ EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '1') == '1'
 EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', '0') == '1'
+# Timeout for SMTP operations to avoid upstream 502s on slow networks
+EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '15'))
 # Prefer using the authenticated SMTP user as the default from to avoid provider rejections (e.g., Gmail)
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',

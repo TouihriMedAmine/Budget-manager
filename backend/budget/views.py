@@ -10,6 +10,7 @@ from django.core.mail import send_mail
 from django.utils.crypto import get_random_string
 from django.contrib.auth.hashers import make_password
 from django.conf import settings
+import threading
 from .models import Account, Category, Transaction, Budget, PlannedItem, EmailVerification, PendingSignup, Profile
 from .serializers import AccountSerializer, CategorySerializer, TransactionSerializer, BudgetSerializer, PlannedItemSerializer, ProfileSerializer
 from django.db.utils import OperationalError
@@ -82,10 +83,13 @@ def signup(request):
 				'code': code,
 			}
 		)
-		try:
-			send_mail('code verification for budget manager', f'Your code is: {code}', settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
-		except Exception as e:
-			return Response({'detail': 'email send failed', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+		# Send email asynchronously to avoid request timeouts on hosting platforms
+		threading.Thread(target=send_mail, args=(
+			'code verification for budget manager',
+			f'Your code is: {code}',
+			settings.DEFAULT_FROM_EMAIL,
+			[email],
+		), kwargs={'fail_silently': False}, daemon=True).start()
 		return Response({'detail': 'verification sent'})
 
 	# If no email, fall back to immediate creation (local/dev use)
@@ -138,10 +142,13 @@ def request_verification(request):
 	code = get_random_string(length=6, allowed_chars='0123456789')
 	ps.code = code
 	ps.save(update_fields=['code'])
-	try:
-		send_mail('code verification for budget manager', f'Your code is: {code}', settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
-	except Exception as e:
-		return Response({'detail': 'email send failed', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+	# Send email asynchronously to avoid request timeouts on hosting platforms
+	threading.Thread(target=send_mail, args=(
+		'code verification for budget manager',
+		f'Your code is: {code}',
+		settings.DEFAULT_FROM_EMAIL,
+		[email],
+	), kwargs={'fail_silently': False}, daemon=True).start()
 	return Response({'detail': 'code sent'})
 
 
@@ -183,18 +190,14 @@ def forgot_password(request):
 	new_password = get_random_string(length=10)
 	user.set_password(new_password)
 	user.save()
-	# Send the new password to the user's email
-	try:
-		login_url = settings.FRONTEND_LOGIN_URL
-		send_mail(
-			'password reset for budget manager',
-			f'Your new password is: {new_password}\n\nLog in here: {login_url}',
-			settings.DEFAULT_FROM_EMAIL,
-			[email],
-			fail_silently=False,
-		)
-	except Exception as e:
-		return Response({'detail': 'email send failed', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+	# Send the new password email asynchronously to avoid request timeouts
+	login_url = settings.FRONTEND_LOGIN_URL
+	threading.Thread(target=send_mail, args=(
+		'password reset for budget manager',
+		f'Your new password is: {new_password}\n\nLog in here: {login_url}',
+		settings.DEFAULT_FROM_EMAIL,
+		[email],
+	), kwargs={'fail_silently': False}, daemon=True).start()
 	return Response({'detail': 'check your email'})
 
 
