@@ -1,6 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import AccountViewSet, CategoryViewSet, TransactionViewSet, BudgetViewSet, PlannedItemViewSet, signup, login, request_verification, verify_code, forgot_password, dev_purge_users, me, upload_avatar, change_password
+from .views import AccountViewSet, CategoryViewSet, TransactionViewSet, BudgetViewSet, PlannedItemViewSet, signup, login, request_verification, verify_code, forgot_password, dev_purge_users, me, upload_avatar, change_password, delete_account
 
 router = DefaultRouter()
 router.register(r'accounts', AccountViewSet, basename='account')
@@ -20,5 +20,6 @@ urlpatterns = [
 	path('auth/me/', me),
 	path('auth/upload-avatar/', upload_avatar),
 	path('auth/change-password/', change_password),
+	path('auth/delete-account/', delete_account),
 ]
 

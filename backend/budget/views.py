@@ -279,3 +279,21 @@ def change_password(request):
 	user.save()
 	return Response({'detail': 'password changed'})
 
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def delete_account(request):
+	password = (request.data.get('password') or '').strip()
+	if not password:
+		return Response({'detail': 'password required'}, status=status.HTTP_400_BAD_REQUEST)
+	user = request.user
+	if not user.check_password(password):
+		return Response({'detail': 'password incorrect'}, status=status.HTTP_400_BAD_REQUEST)
+	# Revoke tokens, then delete user (cascades will clean related data)
+	try:
+		Token.objects.filter(user=user).delete()
+		user.delete()
+		return Response({'detail': 'account deleted'})
+	except Exception as e:
+		return Response({'detail': 'delete failed', 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+

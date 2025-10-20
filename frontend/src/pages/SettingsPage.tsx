@@ -12,6 +12,8 @@ export default function SettingsPage() {
 	const [oldPassword, setOldPassword] = useState('')
 	const [newPassword, setNewPassword] = useState('')
 	const [confirmPassword, setConfirmPassword] = useState('')
+	const [deletePassword, setDeletePassword] = useState('')
+	const [showDelete, setShowDelete] = useState(false)
 	const [showCur, setShowCur] = useState(false)
 	const [showNew, setShowNew] = useState(false)
 	const [showConf, setShowConf] = useState(false)
@@ -54,6 +56,19 @@ export default function SettingsPage() {
 		}
 		saveUsername(username || '')
 		console.log('Save profile', { username, email })
+	}
+
+	async function handleDeleteAccount(e: React.FormEvent) {
+		e.preventDefault()
+		try {
+			await api.post('auth/delete-account/', { password: deletePassword })
+			// Clear token and redirect to login
+			try { localStorage.removeItem('auth_token') } catch {}
+			delete (api.defaults.headers as any).common['Authorization']
+			navigate('/login')
+		} catch (err: any) {
+			// could show error feedback; for now, keep the modal open
+		}
 	}
 
 	async function handleChangePassword(e: React.FormEvent) {
@@ -130,9 +145,31 @@ export default function SettingsPage() {
 								<div className="pt-2">
 									<button className="btn btn-primary" type="submit">Save changes</button>
 								</div>
-							</form>
+					</form>
+					<div className="divider"></div>
+					<div>
+						<h3 className="font-semibold mb-2 text-error">Danger zone</h3>
+						<p className="text-sm opacity-70 mb-3">Delete your account permanently. This action cannot be undone.</p>
+						<button className="btn btn-error" type="button" onClick={() => setShowDelete(true)}>Delete account</button>
+					</div>
 						</div>
 					</div>
+
+			{showDelete && (
+				<div className="modal modal-open" onClick={() => setShowDelete(false)}>
+					<div className="modal-box" onClick={e => e.stopPropagation()}>
+						<h3 className="font-bold text-lg text-error">Delete account</h3>
+						<p className="py-2 text-sm">Enter your current password to confirm deletion.</p>
+						<form className="form-control gap-3" onSubmit={handleDeleteAccount}>
+							<input className="input input-bordered w-full" type="password" placeholder="Current password" value={deletePassword} onChange={e => setDeletePassword(e.target.value)} />
+							<div className="modal-action">
+								<button className="btn" type="button" onClick={() => setShowDelete(false)}>Cancel</button>
+								<button className="btn btn-error" type="submit">Delete</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			)}
                     {isCropping && (avatarPreview || true) && (
 						<AvatarCropper
                             imageSrc={avatarPreview || ''}

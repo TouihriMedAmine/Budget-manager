@@ -113,12 +113,16 @@ DEFAULT_FROM_EMAIL = os.getenv(
 )
 CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', '0') == '1' or DEBUG
 default_cors = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com,https://touihrimedamine.github.io'
-cors_from_env = os.getenv('CORS_ALLOWED_ORIGINS', default_cors)
+cors_from_env = os.getenv('CORS_ALLOWED_ORIGINS')
+if not cors_from_env or not cors_from_env.strip():
+    cors_from_env = default_cors
 CORS_ALLOWED_ORIGINS = [origin for origin in cors_from_env.split(',') if origin]
 
 # ✅ Added your Render domain to CSRF trusted origins
 csrf_default = 'http://localhost:5173,http://127.0.0.1:5173,https://budget-manager-dy4k.onrender.com,https://touihrimedamine.github.io'
-csrf_from_env = os.getenv('CSRF_TRUSTED_ORIGINS', csrf_default)
+csrf_from_env = os.getenv('CSRF_TRUSTED_ORIGINS')
+if not csrf_from_env or not csrf_from_env.strip():
+    csrf_from_env = csrf_default
 CSRF_TRUSTED_ORIGINS = [origin for origin in csrf_from_env.split(',') if origin]
 
 # Be explicit about headers/methods commonly used by the SPA
@@ -127,6 +131,7 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     'content-type',
 ]
 CORS_ALLOW_METHODS = list(default_methods)
+CORS_ALLOW_CREDENTIALS = True
 
 MEDIA_URL = os.getenv('MEDIA_URL', '/media/')
 MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
