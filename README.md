@@ -1,5 +1,7 @@
 ## Budget Manager (Django + React)
 
+> Live demo & project dossier: https://touihrimedamine.github.io/portfolio/work/budget-manager/
+
 ### Prerequisites
 - Python 3.11+
 - Node.js 18+
